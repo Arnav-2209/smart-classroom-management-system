@@ -1,0 +1,245 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Smart Classroom Command Center</title>
+  <link rel="stylesheet" href="style.css" />
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <script type="module" src="firebase-config.js"></script>
+  <script type="module" src="app.js"></script>
+</head>
+<body>
+  <div class="app-shell">
+    <aside class="sidebar">
+      <div class="brand">
+        <span class="brand-mark"><i data-lucide="school"></i></span>
+        <div>
+          <strong>SmartClass</strong>
+          <small>IoT Command</small>
+        </div>
+      </div>
+
+      <nav class="nav-list" aria-label="Dashboard sections">
+        <a class="active" href="#overview"><i data-lucide="layout-dashboard"></i> Overview</a>
+        <a href="#automation"><i data-lucide="cpu"></i> Automation</a>
+        <a href="#examPanel"><i data-lucide="shield-alert"></i> Exam Mode</a>
+        <a href="#activityTimeline"><i data-lucide="list-checks"></i> Timeline</a>
+      </nav>
+
+      <div class="sidebar-card">
+        <span class="card-kicker">System readiness</span>
+        <strong id="systemReadiness">94%</strong>
+        <div class="mini-meter"><span id="readinessMeter"></span></div>
+        <small>Based on comfort, occupancy, and sensor status.</small>
+      </div>
+    </aside>
+
+    <main class="dashboard">
+      <header class="hero-panel" id="overview">
+        <div class="hero-copy">
+          <span class="eyebrow">Room 204 · Live classroom telemetry</span>
+          <h1>Smart Classroom Command Center</h1>
+          <p>Monitor comfort, occupancy, automation, doubts, and exam-mode security from a single responsive IoT dashboard.</p>
+
+          <div class="hero-actions">
+            <button class="mode-btn active" id="normalModeBtn" type="button"><i data-lucide="layout-dashboard"></i> Normal</button>
+            <button class="mode-btn" id="examModeBtn" type="button"><i data-lucide="shield-alert"></i> Exam</button>
+            <button class="export-btn" type="button"><i data-lucide="download"></i> Export CSV</button>
+          </div>
+        </div>
+
+        <div class="hero-status">
+          <div class="live-chip" id="tsLastUpdate"><span></span> Demo mode</div>
+          <div class="clock-card">
+            <small>Current time</small>
+            <strong id="clock">--:--</strong>
+          </div>
+          <div class="room-state" id="roomStatus">Occupied</div>
+        </div>
+      </header>
+
+      <section class="metric-grid">
+        <article class="metric-card accent-warm">
+          <div class="metric-top">
+            <h2><i data-lucide="thermometer"></i> Temperature</h2>
+            <span id="tempTrend">Auto rule</span>
+          </div>
+          <div class="metric-value" id="temperature">28.5°</div>
+          <p>Fan trigger: <strong><span id="tempThreshold">30</span>°C</strong></p>
+          <div class="meter"><span id="tempProgress"></span></div>
+        </article>
+
+        <article class="metric-card accent-cool">
+          <div class="metric-top">
+            <h2><i data-lucide="droplet"></i> Humidity</h2>
+            <span>Comfort band</span>
+          </div>
+          <div class="metric-value" id="humidity">63%</div>
+          <p id="humidityInsight">Comfortable range</p>
+          <div class="meter"><span id="humidityProgress"></span></div>
+        </article>
+
+        <article class="metric-card accent-blue">
+          <div class="metric-top">
+            <h2><i data-lucide="users-round"></i> Occupancy</h2>
+            <span id="utilizationLabel">Low</span>
+          </div>
+          <div class="metric-value split"><span id="occupancy">14</span><small>/ 150</small></div>
+          <p><strong id="occupancyPercent">9%</strong> capacity · <span id="availableSeats">136</span> seats open</p>
+          <div class="meter"><span id="occupancyProgress"></span></div>
+        </article>
+
+        <article class="metric-card accent-green">
+          <div class="metric-top">
+            <h2><i data-lucide="sparkles"></i> Comfort Score</h2>
+            <span id="comfortLabel">Good</span>
+          </div>
+          <div class="metric-value" id="comfortScore">83</div>
+          <p id="comfortSummary">Stable environment for active class.</p>
+          <div class="meter"><span id="comfortProgress"></span></div>
+        </article>
+      </section>
+
+      <section class="command-grid">
+        <article class="panel intelligence-panel">
+          <div class="panel-header">
+            <div>
+              <span class="section-label">Analytics</span>
+              <h2><i data-lucide="activity"></i> Room Intelligence</h2>
+            </div>
+            <span class="panel-pill" id="modeBadge">Normal mode</span>
+          </div>
+
+          <div class="insight-grid">
+            <div class="score-ring" id="comfortRing">
+              <span id="comfortScoreRing">83</span>
+              <small>comfort</small>
+            </div>
+            <div class="insight-list">
+              <div class="insight-item"><span>Sensor health</span><strong id="sensorHealth">Demo feed</strong></div>
+              <div class="insight-item"><span>Risk level</span><strong id="riskLevel">Low risk</strong></div>
+              <div class="insight-item"><span>Energy estimate</span><strong id="energyEstimate">18% saved</strong></div>
+              <div class="insight-item"><span>Exam scan</span><strong id="examScanState">Idle</strong></div>
+            </div>
+          </div>
+        </article>
+
+        <article class="panel seat-panel">
+          <div class="panel-header">
+            <div>
+              <span class="section-label">Capacity</span>
+              <h2><i data-lucide="armchair"></i> Occupancy Map</h2>
+            </div>
+            <span class="panel-pill"><span id="seatOpenLabel">136</span> open</span>
+          </div>
+          <div class="seat-map" id="seatMap"></div>
+          <div class="legend-row">
+            <span><i class="legend-dot occupied-dot"></i> Occupied zones</span>
+            <span><i class="legend-dot open-dot"></i> Available zones</span>
+          </div>
+        </article>
+      </section>
+
+      <section class="workspace-grid" id="automation">
+        <article class="panel controls-panel">
+          <div class="panel-header">
+            <div>
+              <span class="section-label">Controls</span>
+              <h2><i data-lucide="sliders-horizontal"></i> Device Automation</h2>
+            </div>
+            <span class="panel-pill">Manual override</span>
+          </div>
+
+          <div class="control-list">
+            <label class="control-row">
+              <span><i data-lucide="lightbulb"></i><strong>Classroom light</strong><small id="lightingState">Auto on</small></span>
+              <input type="checkbox" id="lightToggle" checked>
+              <i class="switch-ui"></i>
+            </label>
+
+            <label class="control-row">
+              <span><i data-lucide="fan"></i><strong>Ceiling fan</strong><small id="coolingState">Standby</small></span>
+              <input type="checkbox" id="fanToggle">
+              <i class="switch-ui"></i>
+            </label>
+
+            <label class="control-row">
+              <span><i data-lucide="bell"></i><strong>Buzzer</strong><small>Emergency signal</small></span>
+              <input type="checkbox" id="buzzerToggle">
+              <i class="switch-ui"></i>
+            </label>
+          </div>
+
+          <div class="threshold-box">
+            <div>
+              <span>Fan temperature threshold</span>
+              <strong><span id="thresholdValue">30</span>°C</strong>
+            </div>
+            <input type="range" min="20" max="40" value="30" id="thresholdSlider">
+          </div>
+        </article>
+
+        <article class="panel doubt-panel" id="doubtPanel">
+          <div class="panel-header">
+            <div>
+              <span class="section-label">Teacher Assist</span>
+              <h2><i data-lucide="messages-square"></i> Doubt Queue</h2>
+            </div>
+            <span class="panel-pill"><span id="pendingDoubts">3</span> pending</span>
+          </div>
+          <div class="doubt-count"><strong id="doubtCount">3</strong><span>raised this session</span></div>
+          <div id="doubtList"></div>
+        </article>
+      </section>
+
+      <section class="panel exam-panel" id="examPanel">
+        <div class="panel-header">
+          <div>
+            <span class="section-label">Security</span>
+            <h2><i data-lucide="shield-alert"></i> Exam Mode Monitoring</h2>
+          </div>
+          <span class="panel-pill danger">Wireless scan</span>
+        </div>
+
+        <div class="exam-grid">
+          <div class="exam-stat"><span>WiFi devices</span><strong id="wifiCount">0</strong></div>
+          <div class="exam-stat"><span>Bluetooth devices</span><strong id="btCount">0</strong></div>
+          <div class="exam-stat"><span>Total signals</span><strong id="totalDeviceCount">0</strong></div>
+        </div>
+
+        <div class="device-list">
+          <h3>Detected devices</h3>
+          <ul id="deviceList">
+            <li>No wireless devices detected</li>
+          </ul>
+        </div>
+      </section>
+
+      <section class="bottom-grid">
+        <article class="panel alerts">
+          <div class="panel-header">
+            <div>
+              <span class="section-label">Events</span>
+              <h2><i data-lucide="triangle-alert"></i> Alerts Log</h2>
+            </div>
+            <span class="panel-pill success">All clear</span>
+          </div>
+          <div id="alertsLog"></div>
+        </article>
+
+        <article class="panel activity-panel">
+          <div class="panel-header">
+            <div>
+              <span class="section-label">Audit</span>
+              <h2><i data-lucide="list-checks"></i> Activity Timeline</h2>
+            </div>
+            <span class="panel-pill" id="timelineCount">0 events</span>
+          </div>
+          <div id="activityTimeline"></div>
+        </article>
+      </section>
+    </main>
+  </div>
+</body>
+</html>

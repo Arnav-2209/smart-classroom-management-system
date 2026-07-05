@@ -1,0 +1,31 @@
+{
+  "name": "smart-classroom-command-center",
+  "version": "1.0.0",
+  "private": true,
+  "description": "TypeScript-backed IoT dashboard for classroom telemetry, automation, doubt queue, and exam-mode monitoring.",
+  "license": "MIT",
+  "author": "Arnav",
+  "contributors": [
+    "Kinjal"
+  ],
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/<your-username>/smart-classroom-management-system.git"
+  },
+  "keywords": [
+    "iot",
+    "esp32",
+    "firebase",
+    "thingspeak",
+    "typescript",
+    "smart-classroom",
+    "dashboard"
+  ],
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "serve": "python3 -m http.server 8000 --directory web"
+  },
+  "devDependencies": {
+    "typescript": "^5.5.0"
+  }
+}
