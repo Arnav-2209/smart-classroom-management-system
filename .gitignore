@@ -4,3 +4,4 @@ node_modules/
 firmware/secrets.h
 *.zip
 *.log
+web/firebase-config.js
